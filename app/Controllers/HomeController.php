@@ -3,7 +3,7 @@ class HomeController extends Controller
 {
     public function index(): void
     {
-        $dbStatus = 'Đang kết nối...';
+        $dbStatus = 'Kết nối thành công (PDO MySQL)';
         $stats = [
             'users'     => 0,
             'rooms'     => 0,
@@ -13,34 +13,27 @@ class HomeController extends Controller
         $schedules = [];
 
         try {
-            $pdo = Database::getConnection();
-            $dbStatus = 'Kết nối thành công (PDO MySQL)';
+            $userModel     = $this->model('User');
+            $roomModel     = $this->model('Room');
+            $shiftModel    = $this->model('Shift');
+            $scheduleModel = $this->model('Schedule');
 
-            $stats['users']     = (int) $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
-            $stats['rooms']     = (int) $pdo->query("SELECT COUNT(*) FROM rooms")->fetchColumn();
-            $stats['shifts']    = (int) $pdo->query("SELECT COUNT(*) FROM shifts")->fetchColumn();
-            $stats['schedules'] = (int) $pdo->query("SELECT COUNT(*) FROM schedules")->fetchColumn();
+            $stats['users']     = $userModel->count();
+            $stats['rooms']     = $roomModel->count();
+            $stats['shifts']    = $shiftModel->count();
+            $stats['schedules'] = $scheduleModel->count();
 
-            $sql = "SELECT s.id, s.ngay_truc, s.trang_thai, s.ghi_chu,
-                           r.ma_phong, r.ten_phong,
-                           sh.ten_ca, sh.gio_bat_dau, sh.gio_ket_thuc,
-                           u.ho_ten AS nguoi_truc
-                    FROM schedules s
-                    JOIN rooms r ON s.room_id = r.id
-                    JOIN shifts sh ON s.shift_id = sh.id
-                    JOIN users u ON s.user_id = u.id
-                    ORDER BY s.ngay_truc ASC, s.id ASC
-                    LIMIT 10";
-            $schedules = $pdo->query($sql)->fetchAll();
+            $schedules = $scheduleModel->getAll();
         } catch (Throwable $e) {
-            $dbStatus = 'Lỗi kết nối: ' . $e->getMessage();
+            $dbStatus = 'Lỗi truy vấn: ' . $e->getMessage();
         }
 
         $this->view('home/index', [
-            'title'     => 'Hệ Thống Quản Lý Lịch Trực Phòng Máy',
-            'dbStatus'  => $dbStatus,
-            'stats'     => $stats,
-            'schedules' => $schedules,
+            'title'      => 'Trang chủ - Quản Lý Lịch Trực Phòng Máy',
+            'activeMenu' => 'home',
+            'dbStatus'   => $dbStatus,
+            'stats'      => $stats,
+            'schedules'  => $schedules,
         ]);
     }
 }
