@@ -72,7 +72,7 @@
                                     <?= htmlspecialchars(substr($row['gio_ket_thuc'], 0, 5)) ?>)
                                 </span>
                             </td>
-                            <td class="text-nowrap"><?= htmlspecialchars($row['nguoi_truc']) ?></td>
+                           <td><?= htmlspecialchars((string) ($row['ho_ten'] ?? $row['nguoi_truc'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
                             <td class="text-nowrap">
                                 <?php if ($row['trang_thai'] === 'hoan_thanh'): ?>
                                     <span class="badge text-bg-success">Hoàn thành</span>
