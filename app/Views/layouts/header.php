@@ -37,6 +37,9 @@ $currentPage = $activeMenu ?? 'home';
                     <a class="nav-link <?= $currentPage === 'schedule' ? 'active fw-semibold' : '' ?>"
                        href="<?= htmlspecialchars(BASE_URL) ?>/schedule/index">Lịch trực</a>
                 </li>
+                <li class="nav-item">
+                     <a class="nav-link <?= ($activeMenu ?? '') === 'user' ? 'active' : '' ?>" href="<?= BASE_URL ?>/user/index">Nhân sự</a>
+                </li>
             </ul>
             <?php if (!empty($dbStatus)): ?>
                 <span class="navbar-text text-info small">

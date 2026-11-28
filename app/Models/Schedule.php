@@ -9,23 +9,23 @@ class Schedule
     }
 
     public function getAll(): array
-    {
-        $sql = "SELECT
-                    sc.*,
-                    r.ma_phong,
-                    r.ten_phong,
-                    s.ten_ca,
-                    s.gio_bat_dau,
-                    s.gio_ket_thuc,
-                    u.ho_ten
-                FROM schedules sc
-                INNER JOIN rooms r ON sc.room_id = r.id
-                INNER JOIN shifts s ON sc.shift_id = s.id
-                INNER JOIN users u ON sc.user_id = u.id
-                ORDER BY sc.ngay_truc DESC, s.gio_bat_dau ASC, r.ma_phong ASC, sc.id DESC";
+{
+    $sql = "SELECT
+                sc.*,
+                r.ma_phong,
+                r.ten_phong,
+                s.ten_ca,
+                s.gio_bat_dau,
+                s.gio_ket_thuc,
+                u.ho_ten
+            FROM schedules sc
+            INNER JOIN rooms r ON sc.room_id = r.id
+            INNER JOIN shifts s ON sc.shift_id = s.id
+            INNER JOIN users u ON sc.user_id = u.id
+            ORDER BY sc.ngay_truc DESC, s.gio_bat_dau ASC, r.ma_phong ASC, sc.id DESC";
 
-        return $this->db->query($sql)->fetchAll();
-    }
+    return $this->db->query($sql)->fetchAll();
+}
 
     public function find(int $id): ?array
     {
