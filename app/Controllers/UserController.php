@@ -2,6 +2,11 @@
 
 class UserController extends Controller
 {
+    public function __construct()
+    {
+        $this->requireAdmin();
+    }   
+    
     public function index(): void
     {
         $userModel = $this->model('User');

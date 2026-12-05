@@ -16,6 +16,7 @@ class ScheduleController extends Controller
 
     public function index(): void
     {
+        $this->requireLogin();
         $schedules = $this->scheduleModel->getAll();
 
         $this->view('schedule/index', [
@@ -29,6 +30,7 @@ class ScheduleController extends Controller
 
     public function create(): void
     {
+        $this->requireAdmin();
         $rooms  = $this->roomModel->getAll();
         $shifts = $this->shiftModel->getAll();
         $users  = $this->userModel->getAll();
@@ -69,6 +71,7 @@ class ScheduleController extends Controller
 
     public function edit(int $id = 0): void
     {
+        $this->requireAdmin();
         $schedule = $this->scheduleModel->find($id);
         if (!$schedule) {
             header('Location: ' . BASE_URL . '/schedule/index?err=' . urlencode('Không tìm thấy lịch trực cần sửa.'));
@@ -115,6 +118,7 @@ class ScheduleController extends Controller
 
     public function toggleStatus(int $id = 0): void
     {
+        $this->requireLogin();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: ' . BASE_URL . '/schedule/index');
             exit;
@@ -123,6 +127,11 @@ class ScheduleController extends Controller
         $schedule = $this->scheduleModel->find($id);
         if (!$schedule) {
             header('Location: ' . BASE_URL . '/schedule/index?err=' . urlencode('Lịch trực không tồn tại.'));
+            exit;
+        }
+        $ownerId=(int) $schedule['user_id']??0;
+        if (!$this->isAdmin()&& $ownerId!= (int)($this->currentUser()['id'] ?? 0)) {
+            header('Location: ' . BASE_URL . '/schedule/index?err=' . urlencode('Bạn không có quyền thay đổi trạng thái lịch trực này.'));
             exit;
         }
 
@@ -135,6 +144,7 @@ class ScheduleController extends Controller
 
     public function delete(int $id = 0): void
     {
+        $this->requireAdmin();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: ' . BASE_URL . '/schedule/index');
             exit;

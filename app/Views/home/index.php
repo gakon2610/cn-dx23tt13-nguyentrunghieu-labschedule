@@ -1,5 +1,18 @@
 <?php require ROOT_PATH . '/app/Views/layouts/header.php'; ?>
 
+<?php
+$flash = $_SESSION['flash'] ?? null;
+if ($flash !== null) {
+    unset($_SESSION['flash']);
+}
+?>
+
+<?php if (!empty($flash)): ?>
+    <div class="alert alert-<?= htmlspecialchars((string) ($flash['type'] ?? 'info'), ENT_QUOTES, 'UTF-8') ?> alert-dismissible fade show mt-3" role="alert">
+        <?= htmlspecialchars((string) ($flash['message'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+<?php endif; ?>
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
         <div class="card border-0 shadow-sm">
@@ -38,7 +51,7 @@
 <div class="card border-0 shadow-sm">
     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
         <h5 class="mb-0">Danh sách lịch trực phòng máy</h5>
-        <a href="<?= htmlspecialchars(BASE_URL) ?>/schedule/index" class="btn btn-sm btn-outline-primary">
+        <a href="<?= htmlspecialchars(BASE_URL) ?>/schedule/index" class="btn btn-sm btn-success">
             Quản lý lịch trực
         </a>
     </div>

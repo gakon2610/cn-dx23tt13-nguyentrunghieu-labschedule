@@ -10,6 +10,7 @@ class ShiftController extends Controller
 
     public function index(): void
     {
+        $this->requireLogin();
         $shifts = $this->shiftModel->getAll();
 
         $this->view('shift/index', [
@@ -23,6 +24,7 @@ class ShiftController extends Controller
 
     public function create(): void
     {
+        $this->requireAdmin();
         $errors = [];
         $form = [
             'ten_ca'        => '',
@@ -53,6 +55,7 @@ class ShiftController extends Controller
 
     public function edit(int $id = 0): void
     {
+        $this->requireAdmin();
         $shift = $this->shiftModel->find($id);
         if (!$shift) {
             header('Location: ' . BASE_URL . '/shift/index?err=' . urlencode('Không tìm thấy ca trực cần sửa.'));
@@ -89,6 +92,7 @@ class ShiftController extends Controller
 
     public function delete(int $id = 0): void
     {
+        $this->requireAdmin();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: ' . BASE_URL . '/shift/index');
             exit;

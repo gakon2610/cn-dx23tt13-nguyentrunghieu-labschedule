@@ -1,91 +1,119 @@
-<?php require ROOT_PATH . '/app/Views/layouts/header.php'; ?>
+<?php require_once __DIR__ . '/../layouts/header.php'; ?>
+<?php
+$currentUser   = $_SESSION['user'] ?? null;
+$isAdmin       = ($currentUser['vai_tro'] ?? '') === 'admin';
+$currentUserId = (int) ($currentUser['id'] ?? 0);
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="mb-0">Danh sách lịch trực phòng máy</h4>
-    <a href="<?= htmlspecialchars(BASE_URL) ?>/schedule/create" class="btn btn-primary">
-        + Phân công lịch trực
-    </a>
-</div>
+$flash = $_SESSION['flash'] ?? null;
+if ($flash !== null) {
+    unset($_SESSION['flash']);
+}
+?>
 
-<?php if (!empty($message)): ?>
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <?= htmlspecialchars($message) ?>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Danh sách lịch trực phòng máy</h2>
+
+        <?php if ($isAdmin): ?>
+            <a href="<?= BASE_URL ?>/schedule/create" class="btn btn-primary">
+                + Phân công lịch trực
+            </a>
+        <?php endif; ?>
     </div>
-<?php endif; ?>
 
-<?php if (!empty($error)): ?>
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <?= htmlspecialchars($error) ?>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-<?php endif; ?>
+    <?php if (!empty($flash)): ?>
+        <div class="alert alert-<?= htmlspecialchars((string) ($flash['type'] ?? 'info'), ENT_QUOTES, 'UTF-8') ?> alert-dismissible fade show" role="alert">
+            <?= htmlspecialchars((string) ($flash['message'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <?php endif; ?>
 
-<div class="card border-0 shadow-sm">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>#</th>
-                    <th class="text-nowrap">Ngày trực</th>
-                    <th>Phòng máy</th>
-                    <th class="text-nowrap">Ca trực</th>
-                    <th>Người trực</th>
-                    <th class="text-nowrap">Trạng thái</th>
-                    <th>Ghi chú</th>
-                    <th class="text-end text-nowrap">Thao tác</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (!empty($schedules)): ?>
-                    <?php foreach ($schedules as $i => $sc): ?>
-                        <?php
-                            $isDone = (($sc['trang_thai'] ?? 'chua_truc') === 'hoan_thanh');
-                            $startTime = substr((string) ($sc['gio_bat_dau'] ?? ''), 0, 5);
-                            $endTime   = substr((string) ($sc['gio_ket_thuc'] ?? ''), 0, 5);
-                        ?>
+    <?php if (!empty($message)): ?>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <?= htmlspecialchars((string) $message, ENT_QUOTES, 'UTF-8') ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <?php endif; ?>
+
+    <?php if (!empty($error)): ?>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <?= htmlspecialchars((string) $error, ENT_QUOTES, 'UTF-8') ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <?php endif; ?>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Ngày trực</th>
+                        <th>Phòng máy</th>
+                        <th>Ca trực</th>
+                        <th>Nhân sự trực</th>
+                        <th>Trạng thái</th>
+                        <th>Ghi chú</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($schedules)): ?>
                         <tr>
-                            <td><?= $i + 1 ?></td>
-                            <td class="text-nowrap"><?= htmlspecialchars((string) $sc['ngay_truc']) ?></td>
-                            <td>
-                                <span class="fw-semibold"><?= htmlspecialchars((string) $sc['ma_phong']) ?></span>
-                                - <?= htmlspecialchars((string) $sc['ten_phong']) ?>
-                            </td>
-                            <td class="text-nowrap">
-                                <?= htmlspecialchars((string) $sc['ten_ca']) ?>
-                                <small class="text-muted">(<?= htmlspecialchars($startTime) ?> - <?= htmlspecialchars($endTime) ?>)</small>
-                            </td>
-                          <td><?= htmlspecialchars((string) ($sc['ho_ten'] ?? '')) ?></td>
-                            <td class="text-nowrap">
-                                <form action="<?= htmlspecialchars(BASE_URL) ?>/schedule/toggleStatus/<?= (int) $sc['id'] ?>"
-                                      method="POST" class="d-inline">
-                                    <button type="submit"
-                                            class="badge border-0 <?= $isDone ? 'text-bg-success' : 'text-bg-warning' ?>"
-                                            title="Bấm để đổi trạng thái">
-                                        <?= $isDone ? 'Hoàn thành' : 'Chưa trực' ?>
-                                    </button>
-                                </form>
-                            </td>
-                            <td><?= htmlspecialchars((string) ($sc['ghi_chu'] ?? '')) ?></td>
-                            <td class="text-end text-nowrap">
-                                <a href="<?= htmlspecialchars(BASE_URL) ?>/schedule/edit/<?= (int) $sc['id'] ?>"
-                                   class="btn btn-sm btn-outline-secondary">Sửa</a>
-                                <form action="<?= htmlspecialchars(BASE_URL) ?>/schedule/delete/<?= (int) $sc['id'] ?>"
-                                      method="POST" class="d-inline"
-                                      onsubmit="return confirm('Bạn có chắc muốn xóa lịch trực này?');">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
-                                </form>
+                            <td colspan="8" class="text-center text-muted py-4">
+                                Chưa có lịch trực nào được phân công.
                             </td>
                         </tr>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <tr>
-                        <td colspan="8" class="text-center text-muted py-4">Chưa có lịch trực nào được phân công.</td>
-                    </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
+                    <?php else: ?>
+                        <?php foreach ($schedules as $index => $row): ?>
+                            <?php
+                            $isCompleted = ($row['trang_thai'] ?? '') === 'hoan_thanh';
+                            $canToggle   = $isAdmin || ((int) ($row['user_id'] ?? 0) === $currentUserId);
+                            ?>
+                            <tr>
+                                <td><?= $index + 1 ?></td>
+                                <td><?= htmlspecialchars((string) ($row['ngay_truc'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><?= htmlspecialchars((string) ($row['ten_phong'] ?? $row['ma_phong'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><?= htmlspecialchars((string) ($row['ten_ca'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><?= htmlspecialchars((string) ($row['ho_ten'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td>
+                                    <?php if ($isCompleted): ?>
+                                        <span class="badge bg-success">Hoàn thành</span>
+                                    <?php else: ?>
+                                        <span class="badge bg-secondary">Chưa trực</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td><?= htmlspecialchars((string) ($row['ghi_chu'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td class="text-end text-nowrap">
+                                    <?php if ($canToggle): ?>
+                                        <form action="<?= BASE_URL ?>/schedule/toggleStatus/<?= (int) $row['id'] ?>" method="POST" class="d-inline">
+                                            <button type="submit" class="btn btn-sm <?= $isCompleted ? 'btn-outline-secondary' : 'btn-outline-success' ?>">
+                                                <?= $isCompleted ? 'Đặt lại chưa trực' : 'Xác nhận đã trực' ?>
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+
+                                    <?php if ($isAdmin): ?>
+                                        <a href="<?= BASE_URL ?>/schedule/edit/<?= (int) $row['id'] ?>" class="btn btn-sm btn-warning">
+                                            Sửa
+                                        </a>
+                                        <form action="<?= BASE_URL ?>/schedule/delete/<?= (int) $row['id'] ?>" method="POST" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa lịch trực này?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                Xóa
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+
+                                    <?php if (!$canToggle && !$isAdmin): ?>
+                                        <span class="text-muted small">Chỉ xem</span>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
-
-<?php require ROOT_PATH . '/app/Views/layouts/footer.php'; ?>
+<?php require_once __DIR__ . '/../layouts/footer.php'; ?>

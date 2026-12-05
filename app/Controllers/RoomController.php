@@ -10,6 +10,7 @@ class RoomController extends Controller
 
     public function index(): void
     {
+        $this->requireLogin();
         $rooms = $this->roomModel->getAll();
 
         $this->view('room/index', [
@@ -23,6 +24,7 @@ class RoomController extends Controller
 
     public function create(): void
     {
+        $this->requireAdmin();
         $errors = [];
         $form = [
             'ma_phong'   => '',
@@ -55,6 +57,7 @@ class RoomController extends Controller
 
     public function edit(int $id = 0): void
     {
+        $this->requireAdmin();
         $room = $this->roomModel->find($id);
         if (!$room) {
             header('Location: ' . BASE_URL . '/room/index?err=' . urlencode('Không tìm thấy phòng máy cần sửa.'));
@@ -93,6 +96,7 @@ class RoomController extends Controller
 
     public function delete(int $id = 0): void
     {
+        $this->requireAdmin();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: ' . BASE_URL . '/room/index');
             exit;
