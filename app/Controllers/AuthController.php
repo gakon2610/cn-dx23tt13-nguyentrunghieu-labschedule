@@ -114,7 +114,7 @@ class AuthController extends Controller
             'message' => 'Bạn đã đăng xuất khỏi hệ thống.',
         ];
 
-        header('Location: ' .BASE_URL.'/auth/login');
+        header('Location: ' . BASE_URL . '/auth/login');
         exit;
     }
 }

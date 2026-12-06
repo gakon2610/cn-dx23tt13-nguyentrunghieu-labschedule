@@ -129,8 +129,8 @@ class ScheduleController extends Controller
             header('Location: ' . BASE_URL . '/schedule/index?err=' . urlencode('Lịch trực không tồn tại.'));
             exit;
         }
-        $ownerId=(int) $schedule['user_id']??0;
-        if (!$this->isAdmin()&& $ownerId!= (int)($this->currentUser()['id'] ?? 0)) {
+        $ownerId = (int) $schedule['user_id'] ?? 0;
+        if (!$this->isAdmin() && $ownerId !== (int) ($this->currentUser()['id'] ?? 0)) {
             header('Location: ' . BASE_URL . '/schedule/index?err=' . urlencode('Bạn không có quyền thay đổi trạng thái lịch trực này.'));
             exit;
         }
@@ -159,6 +159,24 @@ class ScheduleController extends Controller
         $this->scheduleModel->delete($id);
         header('Location: ' . BASE_URL . '/schedule/index?msg=' . urlencode('Đã xóa lịch trực khỏi danh sách.'));
         exit;
+    }
+    public function isUserDuplicate(int $userId, int $shiftId, string $ngayTruc, ?int $excludeId = null): bool
+    {
+        if ($excludeId !== null) {
+            $stmt = $this->db->prepare(
+            "SELECT COUNT(*) FROM schedules
+             WHERE user_id = ? AND shift_id = ? AND ngay_truc = ? AND id != ?"
+        );
+        $stmt->execute([$userId, $shiftId, $ngayTruc, $excludeId]);
+        } else {
+            $stmt = $this->db->prepare(
+                "SELECT COUNT(*) FROM schedules
+                WHERE user_id = ? AND shift_id = ? AND ngay_truc = ?"
+         );
+        $stmt->execute([$userId, $shiftId, $ngayTruc]);
+        }
+
+        return (int) $stmt->fetchColumn() > 0;
     }
 
     private function sanitizeInput(array $post): array
@@ -206,6 +224,14 @@ class ScheduleController extends Controller
             $excludeId
         )) {
             $errors[] = 'Phòng máy này đã được phân công lịch trực cho ca và ngày đã chọn.';
+        }
+        if (empty($errors) && $this->scheduleModel->isUserDuplicate(
+            $data['user_id'],
+            $data['shift_id'],
+             $data['ngay_truc'],
+            $excludeId
+        )) {
+            $errors[] = 'Nhân sự này đã được phân công một ca trực khác cùng ngày và ca đã chọn.';
         }
 
         return $errors;

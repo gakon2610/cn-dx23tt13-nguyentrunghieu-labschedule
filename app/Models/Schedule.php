@@ -22,7 +22,7 @@ class Schedule
             INNER JOIN rooms r ON sc.room_id = r.id
             INNER JOIN shifts s ON sc.shift_id = s.id
             INNER JOIN users u ON sc.user_id = u.id
-            ORDER BY sc.ngay_truc DESC, s.gio_bat_dau ASC, r.ma_phong ASC, sc.id DESC";
+            ORDER BY sc.ngay_truc DESC, s.gio_bat_dau ASC, r.ma_phong ASC, sc.id ASC";
 
     return $this->db->query($sql)->fetchAll();
 }
@@ -55,6 +55,24 @@ class Schedule
             );
             $stmt->execute([$roomId, $shiftId, $ngayTruc]);
         }
+        return (int) $stmt->fetchColumn() > 0;
+    }
+    public function isUserDuplicate(int $userId, int $shiftId, string $ngayTruc, ?int $excludeId = null): bool
+    {
+        if ($excludeId !== null) {
+            $stmt = $this->db->prepare(
+                "SELECT COUNT(*) FROM schedules
+                 WHERE user_id = ? AND shift_id = ? AND ngay_truc = ? AND id != ?"
+            );
+            $stmt->execute([$userId, $shiftId, $ngayTruc, $excludeId]);
+        } else {
+            $stmt = $this->db->prepare(
+                "SELECT COUNT(*) FROM schedules
+                 WHERE user_id = ? AND shift_id = ? AND ngay_truc = ?"
+            );
+            $stmt->execute([$userId, $shiftId, $ngayTruc]);
+        }
+
         return (int) $stmt->fetchColumn() > 0;
     }
 

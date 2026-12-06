@@ -133,7 +133,7 @@ class ShiftController extends Controller
         ];
     }
 
-    private function validateInput(array $data, ?int $excludeId = null): array
+   private function validateInput(array $data, ?int $excludeId = null): array
     {
         $errors = [];
 
@@ -147,6 +147,8 @@ class ShiftController extends Controller
             $errors[] = 'Vui lòng nhập đầy đủ giờ bắt đầu và giờ kết thúc.';
         } elseif (strtotime($data['gio_ket_thuc']) <= strtotime($data['gio_bat_dau'])) {
             $errors[] = 'Giờ kết thúc phải lớn hơn giờ bắt đầu.';
+        } elseif ($this->shiftModel->hasTimeOverlap($data['gio_bat_dau'], $data['gio_ket_thuc'], $excludeId)) {
+            $errors[] = 'Khung giờ ca trực bị trùng/giao nhau với một ca trực đã có.';
         }
 
         return $errors;

@@ -39,6 +39,34 @@ class Shift
         }
         return (int) $stmt->fetchColumn() > 0;
     }
+    public function hasTimeOverlap(string $startTime, string $endTime, ?int $excludeId = null): bool
+    {
+        if ($excludeId !== null) {
+            $stmt = $this->db->prepare(
+                "SELECT COUNT(*) FROM shifts
+                 WHERE gio_bat_dau < :end_time
+                   AND gio_ket_thuc > :start_time
+                   AND id != :id"
+            );
+            $stmt->execute([
+                ':start_time' => $startTime,
+                ':end_time'   => $endTime,
+                ':id'         => $excludeId,
+            ]);
+        } else {
+            $stmt = $this->db->prepare(
+                "SELECT COUNT(*) FROM shifts
+                 WHERE gio_bat_dau < :end_time
+                   AND gio_ket_thuc > :start_time"
+            );
+            $stmt->execute([
+                ':start_time' => $startTime,
+                ':end_time'   => $endTime,
+            ]);
+        }
+
+        return (int) $stmt->fetchColumn() > 0;
+    }
 
     public function create(array $data): int
     {

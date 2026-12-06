@@ -73,7 +73,7 @@ if ($flash !== null) {
                     <?php foreach ($schedules as $i => $row): ?>
                         <tr>
                             <td><?= $i + 1 ?></td>
-                            <td class="text-nowrap"><?= htmlspecialchars($row['ngay_truc']) ?></td>
+                            <td class="text-nowrap"><?= !empty($row['ngay_truc']) ? htmlspecialchars(date('d-m-Y', strtotime((string) $row['ngay_truc'])), ENT_QUOTES, 'UTF-8') : '' ?></td>
                             <td>
                                 <strong><?= htmlspecialchars($row['ma_phong']) ?></strong> -
                                 <?= htmlspecialchars($row['ten_phong']) ?>

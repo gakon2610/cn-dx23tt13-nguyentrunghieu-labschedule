@@ -2,7 +2,7 @@
 
 <footer class="bg-white border-top py-3 mt-auto">
     <div class="container text-center text-muted small">
-        Hệ Thống Quản Lý Ca Trực Phòng Máy Tính &copy; <?= date('Y') ?>
+        Hệ Thống Quản Lý Lịch Trực Phòng Máy Tính LabSchedule &copy; <?= date('Y') ?>
     </div>
 </footer>
 

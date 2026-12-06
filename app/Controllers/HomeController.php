@@ -3,6 +3,7 @@ class HomeController extends Controller
 {
     public function index(): void
     {
+        $this->requireLogin();
         $dbStatus = 'Kết nối thành công (PDO MySQL)';
         $stats = [
             'users'     => 0,
