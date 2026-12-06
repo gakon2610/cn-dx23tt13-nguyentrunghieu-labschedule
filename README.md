@@ -29,5 +29,5 @@
 
 1. Clone hoặc đặt mã nguồn vào thư mục web của Laragon:
    ```bash
-   git clone [https://github.com/](https://github.com/)<ten-tai-khoan>/<ten-repo>.git
+   git clone [https://github.com/](https://github.com/)<gakon2610>/<labschedule>.git
 
