@@ -31,9 +31,9 @@ class ScheduleController extends Controller
     public function create(): void
     {
         $this->requireAdmin();
-        $rooms  = $this->roomModel->getAll();
+        $rooms  = $this->availableRooms();
         $shifts = $this->shiftModel->getAll();
-        $users  = $this->userModel->getAll();
+        $users  = $this->availableUsers();
 
         $errors = [];
         $form = [
@@ -78,9 +78,10 @@ class ScheduleController extends Controller
             exit;
         }
 
-        $rooms  = $this->roomModel->getAll();
+        // Giữ lại người/phòng hiện tại của lịch dù họ đã bị khóa/bảo trì
+        $rooms  = $this->availableRooms((int) $schedule['room_id']);
         $shifts = $this->shiftModel->getAll();
-        $users  = $this->userModel->getAll();
+        $users  = $this->availableUsers((int) $schedule['user_id']);
 
         $errors = [];
         $form = [
@@ -94,7 +95,7 @@ class ScheduleController extends Controller
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $form = $this->sanitizeInput($_POST);
-            $errors = $this->validateInput($form, $id);
+            $errors = $this->validateInput($form, $id, $schedule);
 
             if (empty($errors)) {
                 $this->scheduleModel->update($id, $form);
@@ -129,7 +130,8 @@ class ScheduleController extends Controller
             header('Location: ' . BASE_URL . '/schedule/index?err=' . urlencode('Lịch trực không tồn tại.'));
             exit;
         }
-        $ownerId = (int) $schedule['user_id'] ?? 0;
+
+        $ownerId = (int) ($schedule['user_id'] ?? 0);
         if (!$this->isAdmin() && $ownerId !== (int) ($this->currentUser()['id'] ?? 0)) {
             header('Location: ' . BASE_URL . '/schedule/index?err=' . urlencode('Bạn không có quyền thay đổi trạng thái lịch trực này.'));
             exit;
@@ -160,23 +162,21 @@ class ScheduleController extends Controller
         header('Location: ' . BASE_URL . '/schedule/index?msg=' . urlencode('Đã xóa lịch trực khỏi danh sách.'));
         exit;
     }
-    public function isUserDuplicate(int $userId, int $shiftId, string $ngayTruc, ?int $excludeId = null): bool
-    {
-        if ($excludeId !== null) {
-            $stmt = $this->db->prepare(
-            "SELECT COUNT(*) FROM schedules
-             WHERE user_id = ? AND shift_id = ? AND ngay_truc = ? AND id != ?"
-        );
-        $stmt->execute([$userId, $shiftId, $ngayTruc, $excludeId]);
-        } else {
-            $stmt = $this->db->prepare(
-                "SELECT COUNT(*) FROM schedules
-                WHERE user_id = ? AND shift_id = ? AND ngay_truc = ?"
-         );
-        $stmt->execute([$userId, $shiftId, $ngayTruc]);
-        }
 
-        return (int) $stmt->fetchColumn() > 0;
+    private function availableUsers(?int $keepId = null): array
+    {
+        return array_values(array_filter(
+            $this->userModel->getAll(),
+            fn($u) => (int) $u['trang_thai'] === 1 || (int) $u['id'] === $keepId
+        ));
+    }
+
+    private function availableRooms(?int $keepId = null): array
+    {
+        return array_values(array_filter(
+            $this->roomModel->getAll(),
+            fn($r) => $r['trang_thai'] === 'hoat_dong' || (int) $r['id'] === $keepId
+        ));
     }
 
     private function sanitizeInput(array $post): array
@@ -197,24 +197,39 @@ class ScheduleController extends Controller
         ];
     }
 
-    private function validateInput(array $data, ?int $excludeId = null): array
+    private function validateInput(array $data, ?int $excludeId = null, ?array $existing = null): array
     {
         $errors = [];
 
-        if ($data['room_id'] <= 0 || !$this->roomModel->find($data['room_id'])) {
+        $room = $data['room_id'] > 0 ? $this->roomModel->find($data['room_id']) : null;
+        if (!$room) {
             $errors[] = 'Vui lòng chọn phòng máy hợp lệ.';
+        } elseif ($room['trang_thai'] !== 'hoat_dong'
+            && (int) ($existing['room_id'] ?? 0) !== $data['room_id']) {
+            $errors[] = 'Phòng máy đang bảo trì hoặc ngừng hoạt động, không thể phân công.';
         }
 
         if ($data['shift_id'] <= 0 || !$this->shiftModel->find($data['shift_id'])) {
             $errors[] = 'Vui lòng chọn ca trực hợp lệ.';
         }
 
-        if ($data['user_id'] <= 0 || !$this->userModel->find($data['user_id'])) {
+        $user = $data['user_id'] > 0 ? $this->userModel->find($data['user_id']) : null;
+        if (!$user) {
             $errors[] = 'Vui lòng chọn nhân sự trực hợp lệ.';
+        } elseif ((int) $user['trang_thai'] !== 1
+            && (int) ($existing['user_id'] ?? 0) !== $data['user_id']) {
+            $errors[] = 'Nhân sự này đang bị khóa, không thể phân công.';
         }
 
+        $d = DateTime::createFromFormat('Y-m-d', $data['ngay_truc']);
         if ($data['ngay_truc'] === '') {
             $errors[] = 'Vui lòng chọn ngày trực.';
+        } elseif (!$d || $d->format('Y-m-d') !== $data['ngay_truc']) {
+            $errors[] = 'Ngày trực không hợp lệ.';
+        }
+
+        if (mb_strlen($data['ghi_chu']) > 255) {
+            $errors[] = 'Ghi chú tối đa 255 ký tự.';
         }
 
         if (empty($errors) && $this->scheduleModel->isDuplicate(
@@ -225,10 +240,11 @@ class ScheduleController extends Controller
         )) {
             $errors[] = 'Phòng máy này đã được phân công lịch trực cho ca và ngày đã chọn.';
         }
+
         if (empty($errors) && $this->scheduleModel->isUserDuplicate(
             $data['user_id'],
             $data['shift_id'],
-             $data['ngay_truc'],
+            $data['ngay_truc'],
             $excludeId
         )) {
             $errors[] = 'Nhân sự này đã được phân công một ca trực khác cùng ngày và ca đã chọn.';

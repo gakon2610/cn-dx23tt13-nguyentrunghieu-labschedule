@@ -35,11 +35,9 @@ $isAdmin     = ($currentUser['vai_tro'] ?? '') === 'admin';
                 <thead class="table-light">
                     <tr>
                         <th>#</th>
-                        <th>Mã ca</th>
                         <th>Tên ca</th>
                         <th>Giờ bắt đầu</th>
                         <th>Giờ kết thúc</th>
-                        <th>Mô tả</th>
                         <?php if ($isAdmin): ?>
                             <th class="text-end">Thao tác</th>
                         <?php endif; ?>
@@ -48,7 +46,7 @@ $isAdmin     = ($currentUser['vai_tro'] ?? '') === 'admin';
                 <tbody>
                     <?php if (empty($shifts)): ?>
                         <tr>
-                            <td colspan="<?= $isAdmin ? '7' : '6' ?>" class="text-center text-muted py-4">
+                            <td colspan="<?= $isAdmin ? '5' : '4' ?>" class="text-center text-muted py-4">
                                 Chưa có dữ liệu ca trực.
                             </td>
                         </tr>
@@ -56,11 +54,9 @@ $isAdmin     = ($currentUser['vai_tro'] ?? '') === 'admin';
                         <?php foreach ($shifts as $index => $shift): ?>
                             <tr>
                                 <td><?= $index + 1 ?></td>
-                                <td><strong><?= htmlspecialchars((string) ($shift['ma_ca'] ?? ''), ENT_QUOTES, 'UTF-8') ?></strong></td>
-                                <td><?= htmlspecialchars((string) ($shift['ten_ca'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
-                                <td><?= htmlspecialchars((string) ($shift['gio_bat_dau'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
-                                <td><?= htmlspecialchars((string) ($shift['gio_ket_thuc'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
-                                <td><?= htmlspecialchars((string) ($shift['mo_ta'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><strong><?= htmlspecialchars((string) ($shift['ten_ca'] ?? ''), ENT_QUOTES, 'UTF-8') ?></strong></td>
+                                <td><?= htmlspecialchars(substr((string) ($shift['gio_bat_dau'] ?? ''), 0, 5), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><?= htmlspecialchars(substr((string) ($shift['gio_ket_thuc'] ?? ''), 0, 5), ENT_QUOTES, 'UTF-8') ?></td>
 
                                 <?php if ($isAdmin): ?>
                                     <td class="text-end text-nowrap">

@@ -123,6 +123,13 @@ class UserController extends Controller
 
         $errors = $this->validate($data, $userModel, $userId, false);
 
+        $selfId = (int) ($_SESSION['user']['id'] ?? 0);
+        if ($userId === $selfId
+            && ($data['vai_tro'] !== (string) $user['vai_tro']
+                || $data['trang_thai'] !== (int) $user['trang_thai'])) {
+            $errors[] = 'Bạn không thể tự đổi vai trò hoặc khóa tài khoản đang đăng nhập.';
+        }
+
         if (!empty($errors)) {
             $viewUser = array_merge($user, $data);
             unset($viewUser['mat_khau']);
@@ -136,6 +143,13 @@ class UserController extends Controller
         }
 
         $userModel->update($userId, $data);
+
+        if ($userId === $selfId) {
+            $_SESSION['user']['ma_nguoi_dung'] = $data['ma_nguoi_dung'];
+            $_SESSION['user']['ho_ten']        = $data['ho_ten'];
+            $_SESSION['user']['email']         = $data['email'];
+        }
+
         $_SESSION['flash'] = ['type' => 'success', 'message' => 'Đã cập nhật thông tin nhân sự.'];
         header('Location: ' . BASE_URL . '/user/index');
         exit;
@@ -153,6 +167,13 @@ class UserController extends Controller
 
         if ($userId <= 0 || !$userModel->find($userId)) {
             $_SESSION['flash'] = ['type' => 'danger', 'message' => 'Nhân sự không tồn tại.'];
+            header('Location: ' . BASE_URL . '/user/index');
+            exit;
+        }
+
+        // Không cho xóa tài khoản đang đăng nhập
+        if ($userId === (int) ($_SESSION['user']['id'] ?? 0)) {
+            $_SESSION['flash'] = ['type' => 'danger', 'message' => 'Không thể xóa tài khoản đang đăng nhập.'];
             header('Location: ' . BASE_URL . '/user/index');
             exit;
         }

@@ -13,6 +13,9 @@ if ($flash !== null) {
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 <?php endif; ?>
+<?php if (!empty($dbStatus) && strpos($dbStatus, 'Không thể') === 0): ?>
+    <div class="alert alert-warning mt-3"><?= htmlspecialchars($dbStatus, ENT_QUOTES, 'UTF-8') ?></div>
+<?php endif; ?>
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
         <div class="card border-0 shadow-sm">
@@ -50,7 +53,7 @@ if ($flash !== null) {
 
 <div class="card border-0 shadow-sm">
     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">Danh sách lịch trực phòng máy</h5>
+        <h5 class="mb-0">Lịch trực phòng máy mới nhất</h5>
         <a href="<?= htmlspecialchars(BASE_URL) ?>/schedule/index" class="btn btn-sm btn-success">
             Quản lý lịch trực
         </a>
@@ -73,7 +76,7 @@ if ($flash !== null) {
                     <?php foreach ($schedules as $i => $row): ?>
                         <tr>
                             <td><?= $i + 1 ?></td>
-                            <td class="text-nowrap"><?= !empty($row['ngay_truc']) ? htmlspecialchars(date('d-m-Y', strtotime((string) $row['ngay_truc'])), ENT_QUOTES, 'UTF-8') : '' ?></td>
+                            <td class="text-nowrap"><?= !empty($row['ngay_truc']) ? htmlspecialchars(date('d/m/Y', strtotime((string) $row['ngay_truc'])), ENT_QUOTES, 'UTF-8') : '' ?></td>
                             <td>
                                 <strong><?= htmlspecialchars($row['ma_phong']) ?></strong> -
                                 <?= htmlspecialchars($row['ten_phong']) ?>
@@ -93,7 +96,7 @@ if ($flash !== null) {
                                     <span class="badge text-bg-secondary">Chưa trực</span>
                                 <?php endif; ?>
                             </td>
-                            <td><?= htmlspecialchars($row['ghi_chu'] ?? '-') ?></td>
+                            <td><?= htmlspecialchars(($row['ghi_chu'] ?? '') !== '' ? $row['ghi_chu'] : '-') ?></td>
                         </tr>
                     <?php endforeach; ?>
                 <?php else: ?>

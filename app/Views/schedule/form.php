@@ -55,7 +55,7 @@
                                 <?php foreach ($users as $u): ?>
                                     <option value="<?= (int) $u['id'] ?>"
                                         <?= (int) $form['user_id'] === (int) $u['id'] ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($u['ho_ten'] ?: $u['username']) ?>
+                                        <?= htmlspecialchars((string) ($u['ho_ten'] ?? $u['email'] ?? ('User #' . $u['id']))) ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
@@ -63,8 +63,9 @@
 
                         <div class="col-md-6 mb-3">
                             <label for="ngay_truc" class="form-label">Ngày trực <span class="text-danger">*</span></label>
-                            <input type="date" id="ngay_truc" name="ngay_truc" class="form-control"
-                                   value="<?= htmlspecialchars((string) $form['ngay_truc']) ?>" required>
+                            <input type="text" id="ngay_truc" name="ngay_truc" class="form-control"
+                                   value="<?= htmlspecialchars((string) $form['ngay_truc']) ?>"
+                                   placeholder="dd/mm/yyyy" autocomplete="off" required>
                         </div>
                     </div>
 
@@ -93,5 +94,18 @@
         </div>
     </div>
 </div>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/vn.js"></script>
+<script>
+    flatpickr('#ngay_truc', {
+        locale: 'vn',
+        dateFormat: 'Y-m-d',   // giá trị gửi lên server (giữ nguyên)
+        altInput: true,
+        altFormat: 'd/m/Y',    // giá trị hiển thị: ngày/tháng/năm
+        allowInput: false
+    });
+</script>
 
 <?php require ROOT_PATH . '/app/Views/layouts/footer.php'; ?>

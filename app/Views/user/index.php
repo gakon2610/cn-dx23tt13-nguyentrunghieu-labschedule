@@ -32,11 +32,17 @@
                         <?php
                         $role = (string) ($u['vai_tro'] ?? 'staff');
                         $status = (int) ($u['trang_thai'] ?? 1);
+                        $isSelf = ((int) $u['id'] === (int) ($_SESSION['user']['id'] ?? 0));
                         ?>
                         <tr>
                             <td><?= $index + 1 ?></td>
                             <td class="text-nowrap fw-semibold"><?= htmlspecialchars((string) ($u['ma_nguoi_dung'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
-                            <td><?= htmlspecialchars((string) ($u['ho_ten'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
+                            <td>
+                                <?= htmlspecialchars((string) ($u['ho_ten'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
+                                <?php if ($isSelf): ?>
+                                    <span class="badge text-bg-light border ms-1">Bạn</span>
+                                <?php endif; ?>
+                            </td>
                             <td><?= htmlspecialchars((string) ($u['email'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
                             <td class="text-nowrap">
                                 <span class="badge <?= $role === 'admin' ? 'text-bg-danger' : 'text-bg-secondary' ?>">
@@ -51,11 +57,13 @@
                             <td class="text-end text-nowrap">
                                 <a href="<?= htmlspecialchars(BASE_URL) ?>/user/edit/<?= (int) $u['id'] ?>"
                                    class="btn btn-sm btn-outline-secondary">Sửa</a>
-                                <form action="<?= htmlspecialchars(BASE_URL) ?>/user/delete/<?= (int) $u['id'] ?>"
-                                      method="POST" class="d-inline"
-                                      onsubmit="return confirm('Xóa nhân sự này?');">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
-                                </form>
+                                <?php if (!$isSelf): ?>
+                                    <form action="<?= htmlspecialchars(BASE_URL) ?>/user/delete/<?= (int) $u['id'] ?>"
+                                          method="POST" class="d-inline"
+                                          onsubmit="return confirm('Xóa nhân sự này?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                    </form>
+                                <?php endif; ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>

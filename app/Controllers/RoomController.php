@@ -141,22 +141,31 @@ class RoomController extends Controller
 
         if ($data['ma_phong'] === '') {
             $errors[] = 'Vui lòng nhập mã phòng máy.';
+        } elseif (mb_strlen($data['ma_phong']) > 20) {
+            $errors[] = 'Mã phòng tối đa 20 ký tự.';
         } elseif ($this->roomModel->existsByCode($data['ma_phong'], $excludeId)) {
             $errors[] = 'Mã phòng máy "' . $data['ma_phong'] . '" đã tồn tại.';
         }
 
         if ($data['ten_phong'] === '') {
             $errors[] = 'Vui lòng nhập tên phòng máy.';
+        } elseif (mb_strlen($data['ten_phong']) > 100) {
+            $errors[] = 'Tên phòng tối đa 100 ký tự.';
         }
 
         if ($data['so_may'] <= 0) {
             $errors[] = 'Số lượng máy tính phải lớn hơn 0.';
+        } elseif ($data['so_may'] > 1000) {
+            $errors[] = 'Số lượng máy không hợp lý (tối đa 1000).';
         }
 
         if ($data['vi_tri'] === '') {
             $errors[] = 'Vui lòng nhập vị trí phòng máy.';
+        } elseif (mb_strlen($data['vi_tri']) > 100) {
+            $errors[] = 'Vị trí tối đa 100 ký tự.';
         }
 
         return $errors;
     }
+    
 }

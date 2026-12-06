@@ -133,18 +133,23 @@ class ShiftController extends Controller
         ];
     }
 
-   private function validateInput(array $data, ?int $excludeId = null): array
+       private function validateInput(array $data, ?int $excludeId = null): array
     {
         $errors = [];
 
         if ($data['ten_ca'] === '') {
             $errors[] = 'Vui lòng nhập tên ca trực.';
+        } elseif (mb_strlen($data['ten_ca']) > 50) {
+            $errors[] = 'Tên ca trực tối đa 50 ký tự.';
         } elseif ($this->shiftModel->existsByName($data['ten_ca'], $excludeId)) {
             $errors[] = 'Tên ca trực "' . $data['ten_ca'] . '" đã tồn tại.';
         }
 
-        if ($data['gio_bat_dau'] === '' || $data['gio_ket_thuc'] === '') {
-            $errors[] = 'Vui lòng nhập đầy đủ giờ bắt đầu và giờ kết thúc.';
+        $timeOk = preg_match('/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/', $data['gio_bat_dau'])
+               && preg_match('/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/', $data['gio_ket_thuc']);
+
+        if (!$timeOk) {
+            $errors[] = 'Vui lòng nhập đầy đủ giờ bắt đầu và giờ kết thúc hợp lệ.';
         } elseif (strtotime($data['gio_ket_thuc']) <= strtotime($data['gio_bat_dau'])) {
             $errors[] = 'Giờ kết thúc phải lớn hơn giờ bắt đầu.';
         } elseif ($this->shiftModel->hasTimeOverlap($data['gio_bat_dau'], $data['gio_ket_thuc'], $excludeId)) {

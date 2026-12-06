@@ -24,9 +24,10 @@ class HomeController extends Controller
             $stats['shifts']    = $shiftModel->count();
             $stats['schedules'] = $scheduleModel->count();
 
-            $schedules = $scheduleModel->getAll();
+            $schedules = array_slice($scheduleModel->getAll(), 0, 9);
         } catch (Throwable $e) {
-            $dbStatus = 'Lỗi truy vấn: ' . $e->getMessage();
+            error_log('[HomeController] ' . $e->getMessage());
+            $dbStatus = 'Không thể tải dữ liệu thống kê. Vui lòng thử lại sau.';
         }
 
         $this->view('home/index', [
