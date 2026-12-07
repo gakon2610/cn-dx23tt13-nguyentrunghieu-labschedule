@@ -68,7 +68,7 @@ labschedule/
 
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
-| Admin | quantri.labschedule@gmail.com | 123456 |
+| Admin | admin.lab@gmail.com | 123456 |
 | Staff | nguyenvana.sv001@gmail.com | 123456 |
 | Staff | hovanc.nv01@gmail.com | 123456 |
 | Staff (bị khóa, để thử chặn đăng nhập) | tranthib.sv002@gmail.com | 123456 |
@@ -79,4 +79,4 @@ Gồm 5 bảng: `users`, `rooms`, `shifts`, `schedules`, `backup_logs`. Bảng `
 
 ## Tác giả
 
-Nguyễn Trung Hiếu-170123865-DX23TT13
+cn-dx23tt13--170123865-nguyentrunghieu-labschedule
