@@ -9,7 +9,7 @@ class Schedule
     }
 
     public function getAll(): array
-{
+    {
     $sql = "SELECT
                 sc.*,
                 r.ma_phong,
@@ -25,8 +25,77 @@ class Schedule
             ORDER BY sc.ngay_truc DESC, s.gio_bat_dau ASC, r.ma_phong ASC, sc.id ASC";
 
     return $this->db->query($sql)->fetchAll();
-}
+    }
 
+    public function getFilteredSchedules(array $filters = []): array
+    {
+    $sql = "SELECT s.*,
+                   r.ma_phong, r.ten_phong,
+                   sh.ten_ca, sh.gio_bat_dau, sh.gio_ket_thuc,
+                   u.ma_nguoi_dung, u.ho_ten, u.vai_tro
+            FROM schedules s
+            INNER JOIN rooms r ON s.room_id = r.id
+            INNER JOIN shifts sh ON s.shift_id = sh.id
+            INNER JOIN users u ON s.user_id = u.id
+            WHERE 1=1";
+    $params = [];
+
+    if (!empty($filters['room_id'])) {
+        $sql .= " AND s.room_id = :room_id";
+        $params[':room_id'] = (int) $filters['room_id'];
+    }
+
+    if (!empty($filters['user_id'])) {
+        $sql .= " AND s.user_id = :user_id";
+        $params[':user_id'] = (int) $filters['user_id'];
+    }
+
+    // Chế độ xem theo ngày (ưu tiên nếu có chọn ngày cụ thể)
+    if (!empty($filters['date'])) {
+        $sql .= " AND s.ngay_truc = :ngay_truc";
+        $params[':ngay_truc'] = $filters['date'];
+    } elseif (!empty($filters['week_start']) && !empty($filters['week_end'])) {
+        // Chế độ xem theo tuần (Thứ 2 -> Chủ nhật)
+        $sql .= " AND s.ngay_truc BETWEEN :week_start AND :week_end";
+        $params[':week_start'] = $filters['week_start'];
+        $params[':week_end']   = $filters['week_end'];
+    }
+
+    $sql .= " ORDER BY s.ngay_truc ASC, sh.gio_bat_dau ASC, r.ma_phong ASC";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute($params);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getStatsByUser(?string $fromDate = null, ?string $toDate = null): array
+    {
+    $sql = "SELECT u.id,
+                   u.ma_nguoi_dung,
+                   u.ho_ten,
+                   u.vai_tro,
+                   COUNT(s.id) AS tong_ca,
+                   SUM(CASE WHEN s.trang_thai = 'hoan_thanh' THEN 1 ELSE 0 END) AS so_ca_hoan_thanh,
+                   SUM(CASE WHEN s.trang_thai = 'chua_truc' THEN 1 ELSE 0 END) AS so_ca_chua_truc,
+                   SUM(CASE WHEN s.trang_thai = 'vang' THEN 1 ELSE 0 END) AS so_ca_vang
+            FROM users u
+            LEFT JOIN schedules s ON s.user_id = u.id";
+    $params = [];
+
+    if (!empty($fromDate) && !empty($toDate)) {
+        $sql .= " AND s.ngay_truc BETWEEN :from_date AND :to_date";
+        $params[':from_date'] = $fromDate;
+        $params[':to_date']   = $toDate;
+    }
+
+    $sql .= " WHERE u.trang_thai = 1
+              GROUP BY u.id, u.ma_nguoi_dung, u.ho_ten, u.vai_tro
+              ORDER BY tong_ca DESC, u.ho_ten ASC";
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute($params);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
     public function find(int $id): ?array
     {
         $stmt = $this->db->prepare("SELECT * FROM schedules WHERE id = ?");

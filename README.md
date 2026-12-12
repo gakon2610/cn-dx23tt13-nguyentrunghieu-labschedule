@@ -79,4 +79,4 @@ Gồm 5 bảng: `users`, `rooms`, `shifts`, `schedules`, `backup_logs`. Bảng `
 
 ## Tác giả
 
-cn-dx23tt13-170123865-nguyentrunghieu-labschedule
+Nguyễn Trung Hiếu-170123865-DX23TT13

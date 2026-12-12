@@ -17,14 +17,55 @@ class ScheduleController extends Controller
     public function index(): void
     {
         $this->requireLogin();
-        $schedules = $this->scheduleModel->getAll();
+
+        $viewMode = $_GET['view'] ?? 'all'; // 'all' | 'day' | 'week'
+        $refDate  = !empty($_GET['date']) ? $_GET['date'] : date('Y-m-d');
+        $roomId   = !empty($_GET['room_id']) ? (int) $_GET['room_id'] : null;
+        $userId   = !empty($_GET['user_id']) ? (int) $_GET['user_id'] : null;
+
+        $filters = [
+            'room_id' => $roomId,
+            'user_id' => $userId,
+        ];
+
+        $weekStart = null;
+        $weekEnd   = null;
+
+        if ($viewMode === 'day') {
+            $filters['date'] = $refDate;
+        } elseif ($viewMode === 'week') {
+            $ts        = strtotime($refDate) ?: time();
+            $mondayTs  = strtotime('monday this week', $ts);
+            $sundayTs  = strtotime('+6 days', $mondayTs);
+            $weekStart = date('Y-m-d', $mondayTs);
+            $weekEnd   = date('Y-m-d', $sundayTs);
+            $filters['week_start'] = $weekStart;
+            $filters['week_end']   = $weekEnd;
+        }
+
+        $schedules = $this->scheduleModel->getFilteredSchedules($filters);
+        $rooms     = $this->roomModel->getAll();
+        $users     = $this->availableUsers();
+        $statsFrom = ($viewMode === 'week') ? $weekStart : (($viewMode === 'day') ? $refDate : null);
+$statsTo   = ($viewMode === 'week') ? $weekEnd   : (($viewMode === 'day') ? $refDate : null);
+$memberStats = $this->scheduleModel->getStatsByUser($statsFrom, $statsTo);
 
         $this->view('schedule/index', [
-            'title'      => 'Quản lý lịch trực - LabSchedule',
+            'title'      => 'Lịch trực phòng máy - LabSchedule',
             'activeMenu' => 'schedule',
             'schedules'  => $schedules,
-            'message'    => $_GET['msg'] ?? '',
-            'error'      => $_GET['err'] ?? '',
+            'rooms'      => $rooms,
+            'users'      => $users,
+            'viewMode'   => $viewMode,
+            'refDate'    => $refDate,
+            'roomId'     => $roomId,
+            'userId'     => $userId,
+            'weekStart'  => $weekStart,
+            'weekEnd'    => $weekEnd,
+            'msg'        => $_GET['msg'] ?? '',
+            'err'        => $_GET['err'] ?? '',
+            'isAdmin'    => $this->isAdmin(),
+            'currentUser'=> $this->currentUser(),
         ]);
     }
 

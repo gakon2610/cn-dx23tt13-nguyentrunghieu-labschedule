@@ -54,6 +54,14 @@ $activeMenu  = $activeMenu ?? '';
         <div class="collapse navbar-collapse" id="mainNavbar">
             <?php if ($isLoggedIn): ?>
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <?php if ((($_SESSION['user']['vai_tro'] ?? '') === 'admin')): ?>
+                        <li class="nav-item">
+                            <a class="nav-link <?= (($activeMenu ?? '') === 'backup') ? 'active' : '' ?>"
+                                href="<?= BASE_URL ?>/backup/index">
+                                Sao lưu
+                            </a>
+                        </li>
+                    <?php endif; ?>
                     <li class="nav-item">
                         <a class="nav-link <?= $activeMenu === 'home' ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>/home/index">
                             Trang chủ
