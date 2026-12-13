@@ -245,16 +245,22 @@ class BackupController extends Controller
 }
 
     private function addFolderToZip(ZipArchive $zip, string $folderPath, string $zipPrefix): void
-    {
-        $it = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($folderPath, RecursiveDirectoryIterator::SKIP_DOTS),
-            RecursiveIteratorIterator::SELF_FIRST
-        );
-        foreach ($it as $item) {
-            $local = $zipPrefix . '/' . str_replace('\\', '/', $it->getSubPathName());
-            $item->isDir() ? $zip->addEmptyDir($local) : $zip->addFile($item->getPathname(), $local);
+{
+    $it = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($folderPath, RecursiveDirectoryIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::SELF_FIRST
+    );
+    foreach ($it as $item) {
+        $sub = str_replace('\\', '/', $it->getSubPathName());
+
+        if ($zipPrefix === 'config' && $sub === 'config.php') {
+            continue;
         }
+
+        $local = $zipPrefix . '/' . $sub;
+        $item->isDir() ? $zip->addEmptyDir($local) : $zip->addFile($item->getPathname(), $local);
     }
+}
 
     private function splitSqlStatements(string $sql): array
 {
