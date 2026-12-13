@@ -86,7 +86,7 @@ class Schedule
         $sql .= " AND s.ngay_truc BETWEEN :from_date AND :to_date";
         $params[':from_date'] = $fromDate;
         $params[':to_date']   = $toDate;
-    }
+        }
 
     $sql .= " WHERE u.trang_thai = 1
               GROUP BY u.id, u.ma_nguoi_dung, u.ho_ten, u.vai_tro
@@ -96,6 +96,7 @@ class Schedule
     $stmt->execute($params);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
     public function find(int $id): ?array
     {
         $stmt = $this->db->prepare("SELECT * FROM schedules WHERE id = ?");

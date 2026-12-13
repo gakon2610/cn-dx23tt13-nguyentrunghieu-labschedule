@@ -74,6 +74,7 @@
                         <select id="trang_thai" name="trang_thai" class="form-select">
                             <option value="chua_truc" <?= $form['trang_thai'] === 'chua_truc' ? 'selected' : '' ?>>Chưa trực</option>
                             <option value="hoan_thanh" <?= $form['trang_thai'] === 'hoan_thanh' ? 'selected' : '' ?>>Hoàn thành</option>
+                            <option value="vang" <?= $form['trang_thai'] === 'vang' ? 'selected' : '' ?>>Vắng</option>
                         </select>
                     </div>
 

@@ -46,9 +46,10 @@ class ScheduleController extends Controller
         $schedules = $this->scheduleModel->getFilteredSchedules($filters);
         $rooms     = $this->roomModel->getAll();
         $users     = $this->availableUsers();
+        
         $statsFrom = ($viewMode === 'week') ? $weekStart : (($viewMode === 'day') ? $refDate : null);
-$statsTo   = ($viewMode === 'week') ? $weekEnd   : (($viewMode === 'day') ? $refDate : null);
-$memberStats = $this->scheduleModel->getStatsByUser($statsFrom, $statsTo);
+        $statsTo   = ($viewMode === 'week') ? $weekEnd   : (($viewMode === 'day') ? $refDate : null);
+        $memberStats = $this->scheduleModel->getStatsByUser($statsFrom, $statsTo);
 
         $this->view('schedule/index', [
             'title'      => 'Lịch trực phòng máy - LabSchedule',
@@ -62,8 +63,8 @@ $memberStats = $this->scheduleModel->getStatsByUser($statsFrom, $statsTo);
             'userId'     => $userId,
             'weekStart'  => $weekStart,
             'weekEnd'    => $weekEnd,
-            'msg'        => $_GET['msg'] ?? '',
-            'err'        => $_GET['err'] ?? '',
+            'message'        => $_GET['msg'] ?? '',
+            'error'        => $_GET['err'] ?? '',
             'isAdmin'    => $this->isAdmin(),
             'currentUser'=> $this->currentUser(),
         ]);
@@ -223,7 +224,7 @@ $memberStats = $this->scheduleModel->getStatsByUser($statsFrom, $statsTo);
     private function sanitizeInput(array $post): array
     {
         $status = trim($post['trang_thai'] ?? 'chua_truc');
-        $allowedStatus = ['chua_truc', 'hoan_thanh'];
+        $allowedStatus = ['chua_truc', 'hoan_thanh', 'vang'];
         if (!in_array($status, $allowedStatus, true)) {
             $status = 'chua_truc';
         }

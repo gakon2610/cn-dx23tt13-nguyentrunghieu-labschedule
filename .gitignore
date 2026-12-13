@@ -5,4 +5,3 @@ Thumbs.db
 storage/backups/*
 !storage/backups/.gitkeep
 /storage/backups/
-/public/test.php

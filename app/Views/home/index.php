@@ -92,6 +92,8 @@ if ($flash !== null) {
                             <td class="text-nowrap">
                                 <?php if ($row['trang_thai'] === 'hoan_thanh'): ?>
                                     <span class="badge text-bg-success">Hoàn thành</span>
+                                <?php elseif ($row['trang_thai'] === 'vang'): ?>
+                                    <span class="badge text-bg-danger">Vắng</span>
                                 <?php else: ?>
                                     <span class="badge text-bg-secondary">Chưa trực</span>
                                 <?php endif; ?>
