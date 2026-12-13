@@ -72,7 +72,7 @@ labschedule/
 
 ## Cài đặt & Chạy trên môi trường local (Laragon)
 
-1. Lấy mã nguồn vào thư mục `C:\laragon\www\labschedule` (giữ tên thư mục `labschedule` để khớp cấu hình `BASE_URL`):
+1. Lấy mã nguồn vào thư mục `C:\laragon\www\labschedule`:
    ```bash
    cd C:\laragon\www
    git clone https://github.com/gakon2610/cn-dx23tt13-nguyentrunghieu-labschedule.git labschedule
