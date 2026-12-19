@@ -34,6 +34,8 @@ $currentPage = $activeMenu ?? 'home';
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
 <?php
+$baseUrl     = rtrim((string) (defined('BASE_URL') ? BASE_URL : ''), '/');
+$currentPage = $activeMenu ?? 'home';
 $currentUser = $_SESSION['user'] ?? null;
 $isLoggedIn  = is_array($currentUser) && !empty($currentUser);
 $userRole    = strtolower(trim((string) ($currentUser['vai_tro'] ?? 'staff')));

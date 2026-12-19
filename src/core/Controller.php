@@ -35,28 +35,35 @@ class Controller
         return ($this->currentUser()['vai_tro'] ?? '') === 'admin';
     }
 
-    protected function requireLogin(): void
-    {
-        if (!$this->isLoggedIn()) {
-            $_SESSION['flash'] = [
-                'type'    => 'warning',
-                'message' => 'Vui lòng đăng nhập để tiếp tục.',
-            ];
-            header('Location: ' . BASE_URL . '/auth/login');
-            exit;
-        }
-    }
+   protected function redirect(string $path): void
+{
+    $base = rtrim((string) (defined('BASE_URL') ? BASE_URL : ''), '/');
+    $path = '/' . ltrim($path, '/');
+    header('Location: ' . $base . $path);
+    exit;
+}
 
-    protected function requireAdmin(): void
-    {
-        $this->requireLogin();
-        if (!$this->isAdmin()) {
-            $_SESSION['flash'] = [
-                'type'    => 'danger',
-                'message' => 'Bạn không có quyền thực hiện chức năng này.',
-            ];
-            header ('location: ' . BASE_URL . '/');
-            exit;
-        }
+protected function requireLogin(): void
+{
+    if (!$this->isLoggedIn()) {
+        $_SESSION['flash'] = [
+            'type'    => 'warning',
+            'message' => 'Vui lòng đăng nhập để tiếp tục.',
+        ];
+        $this->redirect('/auth/login');
     }
+}
+
+protected function requireAdmin(): void
+{
+    $this->requireLogin();
+    if (!$this->isAdmin()) {
+        $_SESSION['flash'] = [
+            'type'    => 'danger',
+            'message' => 'Bạn không có quyền thực hiện chức năng này.',
+        ];
+        $this->redirect('/');
+    }
+}
+
 }

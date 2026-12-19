@@ -53,22 +53,39 @@
 ## Cấu trúc thư mục
 
 ```text
-labschedule/
-├── app/
-│   ├── Controllers/       # Auth, Backup, Home, Room, Schedule, Shift, User
-│   ├── Models/            # BackupLog, Room, Schedule, Shift, User
-│   └── Views/             # layouts, auth, backup, home, room, schedule, shift, user
-├── config/
-│   └── config.example.php # Tệp cấu hình mẫu (config.php được loại khỏi Git)
-├── core/                  # Lõi MVC (App, Controller, Database)
-├── progress-report/       # Báo cáo tiến độ theo từng tuần
-├── public/
-│   └── index.php          # Điểm vào và định tuyến
-├── storage/
-│   └── backups/           # Thư mục lưu tệp sao lưu .sql / .zip (loại khỏi Git)
-├── thesis/                # Báo cáo đồ án, slide và tài liệu tham khảo
-└── labschedule.sql        # CSDL kèm dữ liệu mẫu
-```
+cn-dx23tt13-nguyentrunghieu-labschedule/
+├── setup/
+│   ├── labschedule.sql
+│   └── DEPLOY.md
+├── src/
+│   ├── app/
+│   │   ├── Controllers/
+│   │   ├── Models/
+│   │   └── Views/
+│   ├── config/
+│   │   └── config.example.php
+│   ├── core/
+│   │   ├── App.php
+│   │   ├── Controller.php
+│   │   └── Database.php
+│   ├── public/
+│   │   ├── .htaccess
+│   │   └── index.php
+│   └── storage/
+│       └── backups/
+├── progress-report/
+│   ├── tuan-01.md
+│   ├── tuan-02.md
+│   ├── tuan-03.md
+│   └── tuan-04.md
+├── thesis/
+│   ├── doc/
+│   ├── pdf/
+│   ├── html/
+│   ├── abs/
+│   └── refs/
+├── .gitignore
+└── README.md
 
 ## Cài đặt & Chạy trên môi trường local (Laragon)
 
