@@ -1,4 +1,4 @@
-/config/config.php
+src/config/config.php
 .DS_Store
 Thumbs.db
 *.log
