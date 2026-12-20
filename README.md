@@ -70,7 +70,7 @@ cn-dx23tt13-nguyentrunghieu-labschedule/
 │   │   ├── Models/                                    # BackupLog, Room, Schedule, Shift, User
 │   │   └── Views/                                     # layouts, auth, backup, home, room, schedule, shift, user
 │   ├── config/
-│   │   └── config.example.php                         # Tệp cấu hình mẫu (config.php loại trừ khỏi Git)
+│   │   └── config.example.php                         # Tệp cấu hình mẫu
 │   ├── core/                                          # Lõi MVC (App, Controller, Database)
 │   ├── public/
 │   │   ├── .htaccess                                  # Rewrite URL sạch về index.php
@@ -80,7 +80,7 @@ cn-dx23tt13-nguyentrunghieu-labschedule/
 ├── progress-report/                                   # Báo cáo tiến độ theo từng tuần (tuan-01.md -> tuan-05.md)
 ├── thesis/
 │   ├── abs/
-│   │   ├── CN-DX23TT13-NguyenTrungHieu-170123865.mp4  # Video demo hệ thống
+│   │   ├── CN-DX23TT13-NguyenTrungHieu-170123865.mp4  # Video slide đồ án
 │   │   └── CN-DX23TT13-NguyenTrungHieu-170123865.pptx # Slide báo cáo đồ án
 │   ├── doc/
 │   │   └── CN-DX23TT13-NguyenTrungHieu-170123865.docx # Báo cáo đồ án (Word)
