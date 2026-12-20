@@ -3,9 +3,16 @@
 Ứng dụng web quản lý lịch trực phòng thực hành máy tính, xây dựng theo kiến trúc **PHP MVC**, kết nối **MySQL (PDO)** và giao diện **Bootstrap 5.3.3**.
 
 - **Đồ án thực tập chuyên ngành:** Xây dựng Website quản lý lịch trực phòng máy tính
-- **Sinh viên thực hiện:** Nguyễn Trung Hiếu — MSSV: `170123865` — Lớp: `DX23TT13`
+- **Sinh viên thực hiện:** Nguyễn Trung Hiếu — MSSV: `170123865` — Lớp: `DX23TT13` — Khóa: `2023 - 2027`
 - **Giảng viên hướng dẫn:** ThS. Nguyễn Hoàng Duy Thiện
-- **Repository:** https://github.com/gakon2610/cn-dx23tt13-nguyentrunghieu-labschedule
+- **Khoa / Trường:** Khoa Kỹ thuật và Công nghệ — Trường Đại học Trà Vinh
+- **Repository:** https://github.com/gakon2610/cn-dx23tt13-nguyentrunghieu-labschedule.git
+
+## Thông tin liên hệ
+
+- **Họ và tên:** Nguyễn Trung Hiếu
+- **Email:** hieunt261088@tvu-onschool.edu.vn
+- **Điện thoại:** 0906110012
 
 ## Tính năng chính
 
@@ -28,7 +35,7 @@
   - Chỉ admin quản lý nhân sự; admin không thể tự xóa, tự đổi vai trò hoặc tự khóa tài khoản đang đăng nhập.
   - Không xóa được phòng, ca hoặc nhân sự đang có lịch trực.
 - **Sao lưu & Phục hồi dữ liệu (`backup_logs`)**
-  - Sao lưu CSDL ra tệp `.sql` (bảng mã `utf8mb4`) và sao lưu trọn gói website + CSDL ra tệp `.zip` (tự động loại trừ `config/config.php` để bảo mật thông tin kết nối).
+  - Sao lưu CSDL ra tệp `.sql` (bảng mã `utf8mb4`) và sao lưu trọn gói website + CSDL ra tệp `.zip` (tự động loại trừ `src/config/config.php` để bảo mật thông tin kết nối).
   - Phục hồi CSDL trực tiếp từ tệp `.sql` với bộ tách câu lệnh duyệt từng byte nhằm giữ nguyên ký tự tiếng Việt có dấu (tránh lỗi mã hóa `1366`).
   - Tải về bản sao lưu và theo dõi nhật ký thao tác trên bảng `backup_logs`.
 - **Kiểm tra dữ liệu đầu vào & Bảo mật**: giới hạn độ dài theo cột CSDL, kiểm tra định dạng ngày và giờ; mọi truy vấn dùng prepared statements; dữ liệu xuất ra giao diện được mã hóa bằng `htmlspecialchars()`.
@@ -45,9 +52,9 @@
 
 ## Công nghệ sử dụng
 
-- **Backend**: PHP (kiến trúc MVC), PDO, ZipArchive
+- **Backend**: PHP 8.x (kiến trúc MVC), PDO, ZipArchive
 - **Database**: MySQL 8.x (`InnoDB`, `utf8mb4_unicode_ci`)
-- **Frontend**: HTML5, Bootstrap 5.3.3, Flatpickr
+- **Frontend**: HTML5, CSS3, Bootstrap 5.3.3, Flatpickr
 - **Môi trường phát triển cục bộ**: Laragon (Apache / MySQL)
 
 ## Cấu trúc thư mục
@@ -55,63 +62,31 @@
 ```text
 cn-dx23tt13-nguyentrunghieu-labschedule/
 ├── setup/
-│   ├── labschedule.sql
-│   └── DEPLOY.md
+│   ├── deploy.md                                      # Hướng dẫn cài đặt và triển khai trên Laragon
+│   └── labschedule.sql                                # CSDL kèm dữ liệu mẫu
 ├── src/
 │   ├── app/
-│   │   ├── Controllers/
-│   │   ├── Models/
-│   │   └── Views/
+│   │   ├── Controllers/                               # Auth, Backup, Home, Room, Schedule, Shift, User
+│   │   ├── Models/                                    # BackupLog, Room, Schedule, Shift, User
+│   │   └── Views/                                     # layouts, auth, backup, home, room, schedule, shift, user
 │   ├── config/
-│   │   └── config.example.php
-│   ├── core/
-│   │   ├── App.php
-│   │   ├── Controller.php
-│   │   └── Database.php
+│   │   └── config.example.php                         # Tệp cấu hình mẫu (config.php loại trừ khỏi Git)
+│   ├── core/                                          # Lõi MVC (App, Controller, Database)
 │   ├── public/
-│   │   ├── .htaccess
-│   │   └── index.php
+│   │   ├── .htaccess                                  # Rewrite URL sạch về index.php
+│   │   └── index.php                                  # Điểm vào và định tuyến
 │   └── storage/
-│       └── backups/
-├── progress-report/
-│   ├── tuan-01.md
-│   ├── tuan-02.md
-│   ├── tuan-03.md
-│   └── tuan-04.md
+│       └── backups/                                   # Thư mục lưu tệp sao lưu .sql / .zip
+├── progress-report/                                   # Báo cáo tiến độ theo từng tuần (tuan-01.md -> tuan-05.md)
 ├── thesis/
-│   ├── doc/
-│   ├── pdf/
-│   ├── html/
 │   ├── abs/
-│   └── refs/
+│   │   ├── CN-DX23TT13-NguyenTrungHieu-170123865.mp4  # Video demo hệ thống
+│   │   └── CN-DX23TT13-NguyenTrungHieu-170123865.pptx # Slide báo cáo đồ án
+│   ├── doc/
+│   │   └── CN-DX23TT13-NguyenTrungHieu-170123865.docx # Báo cáo đồ án (Word)
+│   ├── html/                                          # Tài liệu dạng web (nếu có)
+│   ├── pdf/                                           # Báo cáo đồ án (PDF)
+│   └── refs/                                          # Tài liệu tham khảo
+├── .gitattributes
 ├── .gitignore
 └── README.md
-
-## Cài đặt & Chạy trên môi trường local (Laragon)
-
-1. Lấy mã nguồn vào thư mục `C:\laragon\www\labschedule`:
-   ```bash
-   cd C:\laragon\www
-   git clone https://github.com/gakon2610/cn-dx23tt13-nguyentrunghieu-labschedule.git labschedule
-   ```
-2. Sao chép tệp cấu hình mẫu `config/config.example.php` thành `config/config.php` và chỉnh sửa thông tin kết nối MySQL (`DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`, `BASE_URL`) cho phù hợp với máy cục bộ.
-3. Bật **Apache** và **MySQL** trong Laragon.
-4. Tạo database `labschedule` (bảng mã `utf8mb4_unicode_ci`) rồi import file `labschedule.sql` bằng HeidiSQL hoặc phpMyAdmin.
-5. Truy cập: `http://localhost/labschedule/public/`
-
-## Tài khoản demo
-
-| Vai trò | Email | Mật khẩu |
-|---|---|---|
-| Admin | admin.lab@gmail.com | 123456 |
-| Staff | nguyenvana.sv001@gmail.com | 123456 |
-| Staff | hovanc.nv01@gmail.com | 123456 |
-| Staff (bị khóa, để thử chặn đăng nhập) | tranthib.sv002@gmail.com | 123456 |
-
-## Cơ sở dữ liệu
-
-Gồm 5 bảng: `users`, `rooms`, `shifts`, `schedules`, `backup_logs`. Bảng `schedules` liên kết khóa ngoại tới `rooms`, `shifts`, `users`.
-
-## Tác giả
-
-Nguyễn Trung Hiếu - hieunt261088@tvu-onschool.edu.vn - 0906110012
