@@ -5,7 +5,7 @@
 - **Đồ án thực tập chuyên ngành:** Xây dựng Website quản lý lịch trực phòng máy tính
 - **Sinh viên thực hiện:** Nguyễn Trung Hiếu - MSSV: `170123865` - Lớp: `DX23TT13` - Khóa: `2023 - 2027`
 - **Giảng viên hướng dẫn:** ThS. Nguyễn Hoàng Duy Thiện
-- **Khoa / Trường:** Khoa Kỹ thuật và Công nghệ — Trường Đại học Trà Vinh
+- **Trường:** Trường Đại học Trà Vinh
 - **Repository:** https://github.com/gakon2610/cn-dx23tt13-nguyentrunghieu-labschedule.git
 
 ## Thông tin liên hệ
