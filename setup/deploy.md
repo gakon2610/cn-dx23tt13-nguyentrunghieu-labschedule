@@ -1,59 +1,55 @@
-# Hướng dẫn triển khai LabSchedule
+# Hướng dẫn triển khai & Tổng quan dự án LabSchedule
 
-Tài liệu này hướng dẫn cài đặt và chạy hệ thống **LabSchedule — Quản lý Lịch trực Phòng máy** (PHP MVC + MySQL) trên máy cục bộ bằng Laragon.
+Tài liệu cài đặt và vận hành hệ thống **LabSchedule — Quản lý Lịch trực Phòng máy** (PHP MVC + MySQL) trên môi trường cục bộ bằng **Laragon**.
 
-## 1. Yêu cầu hệ thống
+* **Đồ án thực tập chuyên ngành:** Xây dựng Website quản lý lịch trực phòng máy tính
+* **Sinh viên thực hiện:** Nguyễn Trung Hiếu — MSSV: `170123865` — Lớp: `DX23TT13` (Khóa `2023 - 2027`)
+* **Giảng viên hướng dẫn:** ThS. Nguyễn Hoàng Duy Thiện — Khoa Kỹ thuật và Công nghệ, ĐH Trà Vinh
+* **Repository:** https://github.com/gakon2610/cn-dx23tt13-nguyentrunghieu-labschedule.git
+* **Liên hệ:** `hieunt261088@tvu-onschool.edu.vn` — `0906110012`
 
-| Thành phần | Phiên bản khuyến nghị |
-|---|---|
-| PHP | 8.0 trở lên (mã nguồn dùng kiểu trả về `: void`, `?array`, `string` typed property) |
-| Extension PHP | `pdo_mysql`, `zip` (ZipArchive, dùng cho sao lưu trọn gói), `mbstring` |
-| MySQL / MariaDB | MySQL 8.x (`InnoDB`, `utf8mb4_unicode_ci`) |
-| Web server | Apache 2.4 có bật `mod_rewrite` và cho phép `.htaccess` (`AllowOverride All`) |
-| Trình duyệt | Bản mới của Chrome, Edge hoặc Firefox (giao diện dùng Bootstrap 5.3.3 và Flatpickr qua CDN, cần Internet) |
+## 1. Yêu cầu hệ thống & Công nghệ
 
-## 2. Cấu trúc thư mục liên quan
+* **Backend:** PHP 8.0+ (MVC thuần, bật extension `pdo_mysql`, `zip`, `mbstring`).
+* **Cơ sở dữ liệu:** MySQL 8.x (`InnoDB`, `utf8mb4_unicode_ci`) — 5 bảng: `users`, `rooms`, `shifts`, `schedules`, `backup_logs`.
+* **Web server:** Apache 2.4 trên Laragon (bật `mod_rewrite` và `AllowOverride All`).
+* **Frontend:** HTML5, CSS3, Bootstrap 5.3.3, Flatpickr (qua CDN, cần Internet).
+
+## 2. Cấu trúc thư mục
+
+Điểm vào duy nhất của ứng dụng là `src/public/index.php`.
 
 ```text
-labschedule/
-├── index.php              # Tệp ở thư mục gốc (không phải điểm vào của ứng dụng)
+cn-dx23tt13-nguyentrunghieu-labschedule/
 ├── setup/
-│   ├── labschedule.sql    # Cấu trúc bảng và dữ liệu mẫu
-│   └── deploy.md          # Tài liệu này
-└── src/
-    ├── config/
-    │   ├── config.example.php
-    │   └── config.php     # Cấu hình thực tế (không đưa lên Git)
-    ├── core/              # App, Controller, Database
-    ├── app/               # Controllers, Models, Views
-    ├── storage/backups/   # Nơi lưu tệp sao lưu (cần quyền ghi)
-    └── public/            # Thư mục web: index.php và .htaccess
+│   ├── deploy.md                                      # Tài liệu triển khai này
+│   └── labschedule.sql                                # Cấu trúc CSDL & dữ liệu mẫu
+├── src/
+│   ├── app/                                           # Controllers, Models, Views
+│   ├── config/                                        # config.example.php & config.php (loại trừ khỏi Git)
+│   ├── core/                                          # Lõi MVC (App, Controller, Database)
+│   ├── public/                                        # Thư mục web: index.php & .htaccess
+│   └── storage/backups/                               # Lưu tệp sao lưu .sql / .zip (cần quyền ghi)
+├── progress-report/                                   # Báo cáo tiến độ (tuan-01.md -> tuan-05.md)
+├── thesis/                                            # Báo cáo (.docx), slide (.pptx), video demo (.mp4)
+├── .gitignore
+└── README.md
 ```
 
-Điểm vào của ứng dụng là `src/public/index.php`. Mọi yêu cầu phải đi qua thư mục `src/public/`.
-
-## 3. Triển khai trên máy cục bộ (Laragon)
+## 3. Triển khai nhanh trên Laragon
 
 ### Bước 1. Lấy mã nguồn
 
-Đặt mã nguồn vào thư mục có tên **`labschedule`** trong `C:\laragon\www\`:
+Clone dự án vào thư mục `C:\laragon\www\labschedule` (nếu tải ZIP, giải nén và đổi tên thư mục thành `labschedule`):
 
 ```bash
 cd C:\laragon\www
 git clone https://github.com/gakon2610/cn-dx23tt13-nguyentrunghieu-labschedule.git labschedule
 ```
 
-Nếu tải file ZIP từ GitHub, hãy giải nén rồi **đổi tên thư mục** từ `cn-dx23tt13-nguyentrunghieu-labschedule-main` thành `labschedule`. Nếu giữ tên khác, bạn phải sửa `RewriteBase` và `BASE_URL` (xem Bước 2 và Bước 3).
-
 ### Bước 2. Cấu hình kết nối
 
-Sao chép tệp mẫu rồi chỉnh sửa:
-
-```bash
-copy src\config\config.example.php src\config\config.php
-```
-
-Nội dung `src/config/config.php`:
+Sao chép `src\config\config.example.php` thành `src\config\config.php` và thiết lập:
 
 ```php
 <?php
@@ -62,16 +58,12 @@ define('DB_NAME', 'labschedule');
 define('DB_USER', 'root');
 define('DB_PASS', '');
 define('DB_CHARSET', 'utf8mb4');
-
-define('BASE_URL', '/labschedule/src/public');
+define('BASE_URL', '/labschedule/src/public'); // Không có dấu / ở cuối
 ```
 
-- `DB_USER` và `DB_PASS` phải khớp với tài khoản MySQL trên máy bạn (Laragon mặc định là `root` và mật khẩu rỗng).
-- `BASE_URL` là đường dẫn URL tới thư mục `public`, **không có dấu `/` ở cuối**.
+### Bước 3. Kiểm tra `src/public/.htaccess`
 
-### Bước 3. Kiểm tra `.htaccess`
-
-Tệp `src/public/.htaccess` phải có nội dung sau. Lưu ý dòng `RewriteRule` phải truyền tham số `url`, vì `App.php` đọc route từ `$_GET['url']`:
+Đảm bảo `.htaccess` truyền tham số `url` về `index.php` (nếu đổi tên thư mục dự án, cập nhật lại `RewriteBase` và `BASE_URL` cho khớp):
 
 ```apache
 <IfModule mod_rewrite.c>
@@ -83,103 +75,49 @@ Tệp `src/public/.htaccess` phải có nội dung sau. Lưu ý dòng `RewriteRu
 </IfModule>
 ```
 
-Nếu thư mục dự án không tên `labschedule`, hãy đổi `RewriteBase` (và `BASE_URL` ở Bước 2) cho khớp với đường dẫn URL thực tế.
+### Bước 4. Khởi động dịch vụ & Nhập CSDL
 
-### Bước 4. Khởi động dịch vụ
+1. Mở Laragon, bấm **Start All** (bấm **Reload** Apache nếu vừa sửa `.htaccess` hoặc `httpd.conf`).
+2. Tạo CSDL `labschedule` (`utf8mb4_unicode_ci`) qua HeidiSQL/phpMyAdmin và import `setup/labschedule.sql`, hoặc chạy lệnh:
 
-Mở Laragon và bấm **Start All** để chạy Apache và MySQL.
-
-### Bước 5. Tạo và nhập cơ sở dữ liệu
-
-1. Mở HeidiSQL hoặc phpMyAdmin.
-2. Tạo database `labschedule` với bảng mã `utf8mb4_unicode_ci`.
-3. Chọn database vừa tạo rồi import tệp `setup/labschedule.sql`.
-
-Hoặc dùng dòng lệnh:
-
-```bash
-mysql -u root -e "CREATE DATABASE labschedule CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-mysql -u root --default-character-set=utf8mb4 labschedule < setup/labschedule.sql
-```
-
-Sau khi import sẽ có 5 bảng: `users`, `rooms`, `shifts`, `schedules`, `backup_logs`.
-
-### Bước 6. Truy cập hệ thống
-
-Mở trình duyệt và vào:
-
-```
-http://localhost/labschedule/src/public/
-```
-
-Hệ thống sẽ chuyển tới trang đăng nhập.
-
-## 4. Tài khoản demo
-
-| Vai trò | Email | Mật khẩu |
-|---|---|---|
-| Admin | admin.lab@gmail.com | 123456 |
-| Staff | nguyenvana.sv001@gmail.com | 123456 |
-| Staff | hovanc.nv01@gmail.com | 123456 |
-| Staff (bị khóa, để thử chặn đăng nhập) | tranthib.sv002@gmail.com | 123456 |
-
-> Hãy đổi mật khẩu các tài khoản này nếu triển khai lên môi trường thật.
-
-## 5. (Tùy chọn) Dùng virtual host của Laragon
-
-Cách này cho phép truy cập bằng địa chỉ ngắn `http://labschedule.test` thay cho `http://localhost/labschedule/src/public/`. Bạn không bắt buộc phải làm, các bước ở mục 3 là đủ để chạy hệ thống.
-
-1. Đặt mã nguồn trong thư mục `C:\laragon\www\labschedule` và bật **Auto virtual hosts** trong Laragon (Menu → Preferences → General). Laragon sẽ tự tạo tên miền `labschedule.test`.
-2. Trỏ document root về thư mục `public`. Mở tệp `C:\laragon\etc\apache2\sites-enabled\auto.labschedule.test.conf` rồi đổi hai đường dẫn thành:
-
-   ```apache
-   DocumentRoot "C:/laragon/www/labschedule/src/public"
-   <Directory "C:/laragon/www/labschedule/src/public">
+   ```bash
+   mysql -u root -e "CREATE DATABASE labschedule CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+   mysql -u root --default-character-set=utf8mb4 labschedule < setup/labschedule.sql
    ```
 
-   Nếu Laragon ghi đè tệp này khi khởi động lại, hãy đổi tên tệp bỏ tiền tố `auto.` (ví dụ `labschedule.test.conf`) rồi tắt virtual host tự động cho thư mục này.
-3. Sửa `src/config/config.php`:
+### Bước 5. Truy cập hệ thống
 
-   ```php
-   define('BASE_URL', '');
-   ```
+Mở trình duyệt tại địa chỉ: `http://localhost/labschedule/src/public/`
 
-4. Sửa `src/public/.htaccess`:
+### (Tùy chọn) Cấu hình Virtual Host (`http://labschedule.test`)
 
-   ```apache
-   RewriteBase /
-   ```
+1. Bật **Auto virtual hosts** trong Laragon (Menu → Preferences → General).
+2. Sửa `C:\laragon\etc\apache2\sites-enabled\auto.labschedule.test.conf` (nên bỏ tiền tố `auto.` thành `labschedule.test.conf` để tránh bị ghi đè), trỏ `DocumentRoot` và `<Directory>` về `"C:/laragon/www/labschedule/src/public"`.
+3. Đổi `BASE_URL` trong `src/config/config.php` thành `''` và `RewriteBase` trong `src/public/.htaccess` thành `/`.
+4. Bấm **Reload** Apache và truy cập `http://labschedule.test`.
 
-5. Chọn **Reload** (hoặc Stop rồi Start All) trong Laragon, sau đó vào `http://labschedule.test`.
+## 4. Tài khoản demo & Phân quyền
 
-**Lưu ý khi dùng virtual host:**
+| Vai trò | Email | Mật khẩu | Trạng thái / Ghi chú |
+| --- | --- | --- | --- |
+| **Admin** | `admin.lab@gmail.com` | `123456` | Toàn quyền: quản lý danh mục, phân công, nhân sự, sao lưu/phục hồi |
+| **Staff** | `nguyenvana.sv001@gmail.com` | `123456` | Hoạt động: xem lịch/thống kê, cập nhật trạng thái ca trực của mình |
+| **Staff** | `hovanc.nv01@gmail.com` | `123456` | Hoạt động |
+| **Staff** | `tranthib.sv002@gmail.com` | `123456` | Đang khóa (dùng để kiểm thử chặn đăng nhập) |
 
-- Nếu quay lại cách truy cập `http://localhost/labschedule/src/public/`, bạn phải đặt lại `BASE_URL` và `RewriteBase` như ở mục 3.
-- Không đưa `src/config/config.php` lên Git (đường dẫn đúng trong `.gitignore` là `/src/config/config.php`).
-- Thư mục `src/storage/backups/` đã có `.htaccess` chặn truy cập trực tiếp, hãy giữ nguyên tệp này.
-- Tệp `index.php` ở thư mục gốc chỉ chứa `phpinfo()`. Hãy xóa hoặc vô hiệu hóa nó để tránh lộ thông tin cấu hình máy chủ.
+## 5. Sao lưu & Phục hồi
 
-## 6. Sao lưu và phục hồi
+Chức năng tại menu **Sao lưu** (chỉ Admin): xuất CSDL `.sql` (`utf8mb4`), nén trọn gói mã nguồn + CSDL `.zip` (tự loại trừ `src/config/config.php`), và phục hồi `.sql` bằng bộ tách lệnh duyệt từng byte (tránh lỗi tiếng Việt `1366`). Tệp lưu tại `src/storage/backups/` (có `.htaccess` chặn truy cập trực tiếp).
 
-Chức năng nằm ở menu **Sao lưu** (chỉ admin):
+## 6. Xử lý sự cố thường gặp
 
-- Sao lưu CSDL ra tệp `.sql`.
-- Sao lưu trọn gói website và CSDL ra tệp `.zip` (tự loại trừ `config/config.php`).
-- Phục hồi CSDL từ tệp `.sql`.
-
-Các tệp sao lưu được lưu tại `src/storage/backups/`, nên thư mục này cần quyền ghi.
-
-## 7. Xử lý sự cố thường gặp
-
-| Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
-|---|---|---|
-| Trình duyệt báo **ERR_TOO_MANY_REDIRECTS** | `.htaccess` không truyền `url=$1`, nên mọi đường dẫn đều chạy trang chủ rồi chuyển về đăng nhập liên tục | Sửa `RewriteRule` như Bước 3 |
-| **404 Not Found** | Tên thư mục hoặc URL không khớp `RewriteBase` và `BASE_URL` | Đổi tên thư mục thành `labschedule` hoặc sửa hai giá trị này cho khớp |
-| Hiện trang **phpinfo** | Đang vào `http://localhost/labschedule/` (thư mục gốc) | Vào `http://localhost/labschedule/src/public/` |
-| Trang trống hoặc lỗi 500 | Thiếu `config.php`, hoặc sai cú pháp PHP | Tạo `config.php` từ tệp mẫu, xem log lỗi của Apache và PHP |
-| `SQLSTATE[HY000] [1049] Unknown database` | Chưa tạo database `labschedule` | Thực hiện Bước 5 |
-| `SQLSTATE[HY000] [1045] Access denied` | Sai `DB_USER` hoặc `DB_PASS` | Sửa lại trong `config.php` |
-| Chuyển trang vẫn về trang chủ dù URL đúng | `mod_rewrite` chưa bật hoặc `AllowOverride` chưa là `All` | Bật `mod_rewrite` và cho phép `.htaccess` |
-| Chữ tiếng Việt bị lỗi font | Database hoặc bảng không dùng `utf8mb4` | Tạo lại database với `utf8mb4_unicode_ci` rồi import lại |
-| Không sao lưu được | Thiếu quyền ghi thư mục `storage/backups/` hoặc chưa bật extension `zip` | Cấp quyền ghi và bật `extension=zip` trong `php.ini` |
-| Giao diện mất định dạng | Không tải được Bootstrap và Flatpickr từ CDN | Kiểm tra kết nối Internet |
+| Hiện tượng | Nguyên nhân | Cách xử lý |
+| --- | --- | --- |
+| **ERR_TOO_MANY_REDIRECTS** | `.htaccess` thiếu truyền `url=$1` | Sửa `RewriteRule` như Bước 3 |
+| **404 Not Found** | URL không khớp `RewriteBase` & `BASE_URL`, hoặc chưa bật rewrite | Khớp lại đường dẫn, bật `mod_rewrite` + `AllowOverride All`, **Reload** Apache |
+| Trang trống / Lỗi 500 | Thiếu `src/config/config.php` hoặc lỗi cú pháp PHP | Tạo `src/config/config.php` từ tệp mẫu, kiểm tra log Apache/PHP |
+| `Unknown database` (1049) | Chưa tạo CSDL `labschedule` | Thực hiện Bước 4 |
+| `Access denied` (1045) | Sai `DB_USER` hoặc `DB_PASS` | Cập nhật lại trong `src/config/config.php` |
+| Lỗi font tiếng Việt | CSDL không dùng `utf8mb4` | Tạo lại CSDL với `utf8mb4_unicode_ci` và import lại |
+| Không sao lưu được | Thiếu quyền ghi `src/storage/backups/` hoặc thiếu ext `zip` | Cấp quyền ghi thư mục và bật `extension=zip` trong `php.ini` |
+| Mất giao diện | Không tải được Bootstrap/Flatpickr từ CDN | Kiểm tra kết nối Internet |
